@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSptimka — магазин</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:linear-gradient(135deg,#0b0d12 0%,#121826 50%,#0b0d12 100%);
+    color:#fff;font-family:"Segoe UI",system-ui,Arial,sans-serif;
+    min-height:100vh;overflow-x:hidden;
+  }
+  .snow{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5}
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 20px}
+  header.top{
+    position:sticky;top:0;z-index:5;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:rgba(11,13,18,.72);
+    border-bottom:1px solid rgba(0,180,255,.15);
+  }
+  .top-in{display:flex;align-items:center;gap:14px;padding:14px 0;flex-wrap:wrap}
+  .logo{font-weight:800;font-size:22px;color:#00b4ff;letter-spacing:1px}
+  .logo small{display:block;font-size:11px;color:#9aa4b8;font-weight:600;letter-spacing:1px}
+  nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  nav a{color:#9aa4b8;text-decoration:none;font-weight:700;font-size:13px;padding:8px 12px;border-radius:10px;transition:all .2s}
+  nav a:hover{color:#fff;background:rgba(0,180,255,.1)}
+  .btn{
+    cursor:pointer;border:0;font-family:inherit;font-weight:800;font-size:14px;
+    padding:12px 18px;border-radius:12px;color:#06101a;background:#00b4ff;
+    transition:all .15s;box-shadow:0 8px 24px rgba(0,180,255,.25);
+    text-decoration:none;display:inline-block;
+  }
+  .btn:hover{transform:translateY(-1px);box-shadow:0 12px 30px rgba(0,180,255,.35);filter:brightness(1.1)}
+  .btn:active{transform:translateY(0)}
+  .btn.prem{background:#a78bfa;box-shadow:0 8px 24px rgba(167,139,250,.25)}
+  .btn.prem:hover{box-shadow:0 12px 30px rgba(167,139,250,.35)}
+  .btn.neon{background:#ff2ea6;color:#fff;box-shadow:0 8px 24px rgba(255,46,166,.25)}
+  .btn.safe{background:#2ecc71}
+  .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.15);box-shadow:none}
+  .btn.ghost:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.3)}
+  .btn.sm{padding:9px 14px;font-size:12.5px}
+  .btn.download{
+    background:linear-gradient(90deg,#2ecc71,#27ae60);
+    color:#fff;font-size:16px;padding:14px 24px;
+    box-shadow:0 8px 24px rgba(46,204,113,.3);
+  }
+  .btn.download:hover{box-shadow:0 12px 30px rgba(46,204,113,.4)}
+  .hero{padding:64px 0 36px;text-align:center}
+  .hero h1{font-size:46px;font-weight:800;letter-spacing:-1px;line-height:1.1}
+  .hero h1 span{
+    background:linear-gradient(90deg,#00b4ff,#a78bfa);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p{color:#9aa4b8;font-size:17px;max-width:680px;margin:16px auto 26px;line-height:1.5}
+  .hero .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .badge{
+    display:inline-block;font-size:12px;font-weight:800;padding:5px 10px;
+    border-radius:999px;border:1px solid rgba(0,180,255,.3);
+    color:#00b4ff;margin-bottom:14px;letter-spacing:1px;
+  }
+  section{padding:46px 0}
+  .sec-h{display:flex;align-items:baseline;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+  .sec-h h2{font-size:26px;font-weight:800}
+  .sec-h p{color:#9aa4b8;font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+  .pcard{
+    position:relative;
+    background:linear-gradient(180deg,rgba(22,27,39,.8),rgba(18,22,31,.8));
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:14px;
+    transition:all .2s;
+  }
+  .pcard:hover{
+    transform:translateY(-3px);
+    border-color:rgba(0,180,255,.4);
+    box-shadow:0 16px 40px rgba(0,0,0,.4),0 0 0 1px rgba(0,180,255,.1);
+  }
+  .pcard.flash{
+    border-color:#a78bfa;
+    box-shadow:0 0 0 3px rgba(167,139,250,.35),0 16px 40px rgba(0,0,0,.4);
+  }
+  .pcard .pname{font-size:20px;font-weight:800}
+  .pcard .pprice{font-size:30px;font-weight:800;line-height:1}
+  .pcard .pprice small{font-size:13px;color:#9aa4b8;font-weight:700}
+  .pcard ul{list-style:none;display:flex;flex-direction:column;gap:7px;margin-top:2px}
+  .pcard li{font-size:13px;color:#9aa4b8;padding-left:20px;position:relative;line-height:1.35}
+  .pcard li.inc:before{content:"•";position:absolute;left:6px;color:#00b4ff;font-weight:800}
+  .pcard li.giv:before{content:"★";position:absolute;left:4px;color:#a78bfa;font-size:12px}
+  .pcard .tag{
+    position:absolute;top:14px;right:14px;font-size:11px;font-weight:800;
+    padding:4px 9px;border-radius:999px;letter-spacing:.5px;
+  }
+  .pcard .spacer{flex:1}
+  .cfg .cicon{
+    width:46px;height:46px;border-radius:12px;display:grid;place-items:center;
+    font-weight:800;color:#06101a;font-size:12px;
+    box-shadow:0 4px 12px rgba(0,0,0,.3);
+  }
+  .cfg .cdesc{font-size:13px;color:#9aa4b8;line-height:1.45}
+  .cfg .citems{font-size:12px;color:#00b4ff;font-weight:700}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+  .step{
+    background:linear-gradient(180deg,rgba(22,27,39,.8),rgba(18,22,31,.8));
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:16px;padding:20px;transition:border-color .2s;
+  }
+  .step:hover{border-color:rgba(0,180,255,.3)}
+  .step b{display:block;font-size:15px;margin-bottom:6px}
+  .step span{color:#9aa4b8;font-size:13px;line-height:1.45}
+  .step .n{font-size:12px;font-weight:800;color:#00b4ff;letter-spacing:1px}
+  details{
+    background:linear-gradient(180deg,rgba(22,27,39,.8),rgba(18,22,31,.8));
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:14px;padding:0 18px;margin-bottom:10px;
+    transition:border-color .2s;
+  }
+  details:hover{border-color:rgba(0,180,255,.2)}
+  summary{cursor:pointer;font-weight:800;padding:16px 0;list-style:none;font-size:15px}
+  summary::-webkit-details-marker{display:none}
+  summary:after{content:"+";float:right;color:#00b4ff;font-weight:800}
+  details[open] summary:after{content:"–"}
+  details p{color:#9aa4b8;font-size:14px;line-height:1.55;padding:0 0 16px}
+  footer{
+    border-top:1px solid rgba(255,255,255,.08);
+    padding:30px 0 50px;color:#9aa4b8;font-size:13px;text-align:center;
+  }
+  footer a{color:#00b4ff;text-decoration:none;font-weight:700}
+  footer a:hover{text-decoration:underline}
+  .overlay{
+    position:fixed;inset:0;z-index:50;
+    background:rgba(4,6,10,.75);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    display:none;align-items:center;justify-content:center;padding:18px;
+  }
+  .overlay.on{display:flex}
+  .modal{
+    width:min(520px,100%);
+    background:linear-gradient(180deg,#161b27,#10141d);
+    border:1px solid rgba(0,180,255,.4);
+    border-radius:20px;padding:24px;
+    box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(0,180,255,.1);
+    position:relative;max-height:92vh;overflow:auto;
+  }
+  .modal h3{font-size:20px;font-weight:800;margin-bottom:4px}
+  .modal .sub{color:#9aa4b8;font-size:13px;margin-bottom:18px}
+  .x{
+    position:absolute;top:14px;right:16px;cursor:pointer;
+    color:#e74c3c;font-size:20px;font-weight:800;background:none;border:0;line-height:1;
+    transition:transform .15s;
+  }
+  .x:hover{transform:scale(1.2)}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;font-weight:800;color:#9aa4b8;margin-bottom:6px;letter-spacing:.5px}
+  .field select,.field input,.field textarea{
+    width:100%;background:#0d1119;border:1px solid rgba(255,255,255,.1);
+    color:#fff;border-radius:11px;padding:12px 13px;font-family:inherit;font-size:14px;outline:none;
+    transition:border-color .2s;
+  }
+  .field select:focus,.field input:focus,.field textarea:focus{border-color:#00b4ff}
+  .field textarea{resize:vertical;min-height:64px}
+  .meta{
+    background:#0d1119;border:1px solid rgba(255,255,255,.08);
+    border-radius:12px;padding:12px 14px;margin-bottom:14px;
+    font-size:13px;color:#9aa4b8;line-height:1.5;
+  }
+  .meta b{color:#fff}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row .btn{flex:1;min-width:140px}
+  .note{font-size:12px;color:#9aa4b8;margin-top:12px;line-height:1.5}
+  .note a{color:#00b4ff;font-weight:700;text-decoration:none}
+  .ok{color:#2ecc71;font-weight:800}
+  .err{color:#e74c3c;font-weight:800}
+  .reqs{
+    background:linear-gradient(180deg,#0d1119,#0a0e16);
+    border:1px dashed rgba(0,180,255,.3);
+    border-radius:12px;padding:12px 14px;font-size:13px;margin-top:10px;line-height:1.6;
+  }
+  .reqs code{color:#f1c40f;font-weight:800;font-family:Consolas,monospace}
+  .reqs .copy-btn{
+    margin-top:8px;padding:6px 12px;font-size:11px;
+    background:#00b4ff;color:#000;border:0;border-radius:6px;
+    cursor:pointer;font-weight:700;transition:all .15s;
+  }
+  .reqs .copy-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .order-box{
+    background:#0d1119;border:1px solid rgba(0,180,255,.2);
+    border-radius:8px;padding:10px;margin:10px 0;font-size:11px;line-height:1.5;
+    word-break:break-all;
+  }
+  .order-box b{color:#00b4ff}
+  .payment-methods{
+    display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;
+  }
+  .payment-methods button{
+    flex:1;min-width:100px;padding:8px 12px;
+    background:#1a1f2e;border:1px solid rgba(255,255,255,.1);
+    color:#fff;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;
+    transition:all .2s;
+  }
+  .payment-methods button:hover{border-color:#00b4ff}
+  .payment-methods button.active{
+    background:#00b4ff;color:#000;border-color:#00b4ff;
+  }
+  .admin-section{
+    background:linear-gradient(180deg,#1a1020,#120818);
+    border:1px solid rgba(167,139,250,.3);
+    border-radius:16px;padding:20px;margin-top:30px;
+  }
+  .admin-section h2{color:#a78bfa;margin-bottom:14px}
+  .admin-login{display:flex;gap:10px;margin-bottom:16px}
+  .admin-login input{flex:1}
+  .order-list{display:flex;flex-direction:column;gap:8px}
+  .order-item{
+    background:#0d1119;border:1px solid rgba(255,255,255,.08);
+    border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  }
+  .order-item .info{flex:1}
+  .order-item .info b{color:#00b4ff}
+  .order-item .status{
+    padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;
+  }
+  .status-pending{background:rgba(241,196,15,.2);color:#f1c40f}
+  .status-done{background:rgba(46,204,113,.2);color:#2ecc71}
+  .btn-mark{padding:6px 12px;font-size:11px;background:#2ecc71;color:#000;border:0;border-radius:6px;cursor:pointer;font-weight:700}
+  .btn-mark:hover{filter:brightness(1.1)}
+  .btn-delete{padding:6px 12px;font-size:11px;background:#e74c3c;color:#fff;border:0;border-radius:6px;cursor:pointer;font-weight:700;margin-left:6px}
+  .btn-delete:hover{filter:brightness(1.1)}
+  /* Секция скачивания */
+  .download-section{
+    background:linear-gradient(135deg,rgba(0,180,255,.08),rgba(167,139,250,.08));
+    border:1px solid rgba(0,180,255,.2);
+    border-radius:20px;padding:40px;text-align:center;margin:30px 0;
+  }
+  .download-section h2{font-size:28px;font-weight:800;margin-bottom:12px}
+  .download-section p{color:#9aa4b8;font-size:15px;margin-bottom:24px;max-width:600px;margin-left:auto;margin-right:auto}
+  .download-section .features{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:24px;text-align:left;
+  }
+  .download-section .feature{
+    background:rgba(0,0,0,.2);border-radius:12px;padding:16px;
+  }
+  .download-section .feature b{color:#00b4ff;font-size:13px}
+  .download-section .feature span{color:#9aa4b8;font-size:12px;display:block;margin-top:4px}
+  @media(max-width:560px){
+    .hero h1{font-size:34px}
+    .top-in{gap:8px}
+    .modal{padding:18px}
+  }
+</style>
+</head>
+<body>
+<canvas class="snow" id="snow"></canvas>
+
+<div class="wrap">
+  <header class="top">
+    <div class="top-in">
+      <div class="logo">OSPTIMKA<small>by SemenSlyder2014</small></div>
+      <nav>
+        <a href="#download">Скачать</a>
+        <a href="#plans">Подписки</a>
+        <a href="#cfgs">Конфиги</a>
+        <a href="#how">Как купить</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="hero">
+    <span class="badge">CS2 ОПТИМИЗАТОР • ПОДПИСКИ • КОНФИГИ</span>
+    <h1>Выжми максимум FPS<br>и <span>минимум пинга</span> в CS2</h1>
+    <p>OSptimka — твики системы, сети, GPU и RAM + платные конфиги под соревновательную игру. Скачай программу, оформи подписку — получи ключ активации письмом.</p>
+    <div class="cta">
+      <a href="OSptimka.exe" class="btn download" download>⬇ Скачать OSptimka</a>
+      <button class="btn" onclick="scrollTo2('#plans')">Смотреть подписки</button>
+      <button class="btn prem" onclick="scrollTo2('#cfgs')">Конфиги CS2</button>
+    </div>
+  </div>
+
+  <!-- СЕКЦИЯ СКАЧИВАНИЯ -->
+  <section id="download">
+    <div class="download-section">
+      <h2>⬇ Скачать OSptimka</h2>
+      <p>Оптимизатор Windows для максимального FPS в CS2. 72 функции, liquid glass интерфейс, откат изменений, профили оптимизации.</p>
+      <a href="OSptimka.exe" class="btn download" download>⬇ Скачать OSptimka.exe</a>
+      <div class="features">
+        <div class="feature">
+          <b>🚀 72 функции</b>
+          <span>Система, сеть, GPU, RAM, CS2</span>
+        </div>
+        <div class="feature">
+          <b>🎨 Liquid Glass</b>
+          <span>Красивый интерфейс со снегом</span>
+        </div>
+        <div class="feature">
+          <b>↺ Откат изменений</b>
+          <span>Верни всё как было одним кликом</span>
+        </div>
+        <div class="feature">
+          <b>📊 Мониторинг</b>
+          <span>CPU, RAM, GPU в реальном времени</span>
+        </div>
+        <div class="feature">
+          <b>🎮 CS2 конфиги</b>
+          <span>autoexec, video, network</span>
+        </div>
+        <div class="feature">
+          <b>🔑 Система ключей</b>
+          <span>Free / Premium / Lifetime</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="plans">
+    <div class="sec-h"><h2>Подписки</h2><p>Что включает и что даёт каждый план</p></div>
+    <div class="grid" id="plansGrid"></div>
+  </section>
+
+  <section id="cfgs">
+    <div class="sec-h"><h2>Платные CS2 конфиги</h2><p>Готовые autoexec / видео / сеть / аим-сетапы</p></div>
+    <div class="grid" id="cfgsGrid"></div>
+  </section>
+
+  <section id="how">
+    <div class="sec-h"><h2>Как купить</h2><p>4 шага от выбора до ключа</p></div>
+    <div class="steps">
+      <div class="step"><span class="n">ШАГ 1</span><b>Скачай OSptimka</b><span>Нажми кнопку "Скачать" выше — получишь .exe файл.</span></div>
+      <div class="step"><span class="n">ШАГ 2</span><b>Выбери товар</b><span>Нажми «Купить» на подписке или конфиге — откроется форма заказа.</span></div>
+      <div class="step"><span class="n">ШАГ 3</span><b>Оплати и пришли чек</b><span>Переведи по реквизитам, нажми «Я оплатил» — откроется Gmail. Приложи скрин чека.</span></div>
+      <div class="step"><span class="n">ШАГ 4</span><b>Получи ключ</b><span>После подтверждения ты получишь лицензионный ключ письмом — активируй его в OSptimka.</span></div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="sec-h"><h2>FAQ</h2><p>Частые вопросы</p></div>
+    <details open><summary>Как установить OSptimka?</summary><p>Скачай OSptimka.exe, запусти от имени администратора (правый клик → Запуск от имени администратора). Windows может показать предупреждение — нажми "Подробнее" → "Выполнить в любом случае". Это нормально для оптимизаторов.</p></details>
+    <details><summary>Как активировать ключ в программе?</summary><p>Открой OSptimka → раздел «Ключи» → вставь полученный ключ в поле «Активировать ключ» → нажми GO. Либо вставь ключ в поле LICENSE KEY прямо на экране входа. После активации план применится сразу, недоступные функции разблокируются.</p></details>
+    <details><summary>Чем Premium отличается от Lifetime?</summary><p>Premium — помесячно, даёт все safe+medium твики, профили и массовое применение. Lifetime — разовая оплата навсегда, плюс danger-твики (SmartScreen, VBS, Hyper-V, LSA и др.), максимальный профиль и генерация ключей.</p></details>
+    <details><summary>Это чит или вмешательство в игру?</summary><p>Нет. OSptimka оптимизирует Windows (службы, реестр, сеть, память, приоритеты) и кладёт конфиги в папку csgo/cfg. Никакого вмешательства в игровой процесс и обхода защиты — только производительность и отзывчивость системы.</p></details>
+    <details><summary>Опасно ли отключать Defender / SmartScreen?</summary><p>Твики уровня danger помечены и требуют подтверждение, в программе есть откат последних действий. Мы не рекомендуем отключать защиту без необходимости; эти функции доступны только на Lifetime/Enterprise и используются на свой риск.</p></details>
+    <details><summary>Кнопка «Открыть Gmail» не работает?</summary><p>Убедись что ты вошёл в Gmail в этом браузере. Если не работает — используй кнопку <b>«📋 Скопировать данные заказа»</b>, открой Gmail вручную, создай новое письмо на <b>malcevsemen133@gmail.com</b>, вставь текст (Ctrl+V), прикрепи скрин чека и отправь.</p></details>
+    <details><summary>Какие способы оплаты доступны?</summary><p>СБП (Т-Банк), банковская карта (Мир/Visa/MC), криптовалюта (USDT TRC20, BTC). Выбери удобный при оформлении заказа.</p></details>
+  </section>
+
+  <!-- АДМИНКА (скрытая, видна только по #admin) -->
+  <section id="adminPanel" style="display:none">
+    <div class="admin-section">
+      <h2>🔐 АДМИН-ПАНЕЛЬ — ЗАКАЗЫ</h2>
+      <p style="color:#9aa4b8;margin-bottom:16px">Только для продавца. Введи пароль чтобы увидеть заказы.</p>
+      <div class="admin-login">
+        <input type="password" id="adminPass" placeholder="Пароль админа">
+        <button class="btn prem" onclick="adminLogin()">Войти</button>
+      </div>
+      <div id="adminContent" style="display:none">
+        <h3 style="color:#fff;margin-bottom:12px">Список заказов</h3>
+        <div class="order-list" id="orderList"></div>
+        <button class="btn ghost sm" style="margin-top:14px" onclick="clearAllOrders()">🗑 Очистить все заказы</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="logo" style="justify-content:center;text-align:center;margin-bottom:8px">OSPTIMKA<small>by SemenSlyder2014</small></div>
+    Поддержка и заказы: <a id="mailLink" href="#">malcevsemen133@gmail.com</a><br>
+    © 2026 OSptimka. Все твики применяются на ваш риск; создавайте точку восстановления перед danger-настройками.
+  </footer>
+</div>
+
+<!-- модалка заказа -->
+<div class="overlay" id="ov">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="x" onclick="closeOrder()" aria-label="Закрыть">✕</button>
+    <h3>Оформление заказа</h3>
+    <div class="sub">Заполни форму — мы соберём заказ и подскажем, как оплатить и получить ключ.</div>
+
+    <div class="field">
+      <label>ТОВАР</label>
+      <select id="fItem" onchange="syncItem()"></select>
+    </div>
+    <div class="meta" id="fMeta"></div>
+
+    <div class="field">
+      <label>ТВОЙ EMAIL (куда отправить ключ)</label>
+      <input id="fEmail" type="email" placeholder="you@mail.com" autocomplete="email">
+    </div>
+
+    <div class="field">
+      <label>СПОСОБ ОПЛАТЫ</label>
+      <div class="payment-methods" id="paymentMethods">
+        <button type="button" class="active" data-method="sbp">СБП</button>
+        <button type="button" data-method="card">Карта</button>
+        <button type="button" data-method="crypto">Крипта</button>
+      </div>
+    </div>
+
+    <div class="reqs" id="fReqs"></div>
+
+    <div class="row" style="margin-top:16px">
+      <button class="btn" onclick="submitOrder()">Я ОПЛАТИЛ — ОФОРМИТЬ</button>
+      <button class="btn ghost" onclick="copyReqs()">Скопировать реквизиты</button>
+    </div>
+    <div class="note" id="fResult"></div>
+  </div>
+</div>
+
+<script>
+/* ================= НАСТРОЙКИ ПРОДАВЦА ================= */
+const SELLER_EMAIL = "malcevsemen133@gmail.com";
+const BRAND        = "OSptimka by SemenSlyder2014";
+const ADMIN_PASSWORD = "semen2026admin";
+const REQS = {
+  sbp:     "+7 996 242-63-72",
+  sbpBank: "Т-Банк",
+  card:    "2200 1234 5678 9012",
+  cardHolder: "SEMEN M.",
+  crypto:  "TXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+  btc:     "bc1qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  note:    "После перевода нажми «Я ОПЛАТИЛ — ОФОРМИТЬ» — откроется Gmail с готовым письмом. Приложи скрин чека и отправь. Ключ придёт в течение часа."
+};
+/* ======================================================= */
+
+const PLANS = [
+  {id:"Free", name:"Free", price:"0 ₽", period:"навсегда", color:"#2ecc71", tag:"СТАРТ",
+   includes:["Урезанный список безопасных твиков","Только отдельные функции, без массового применения","Без профилей и danger-настроек","Без генерации ключей и админ-функций"],
+   gives:["Базовая стабилизация Windows","Минимальный риск для системы","Демо-доступ к OSptimka"]},
+  {id:"Premium", name:"Premium", price:"199 ₽", period:"в месяц", color:"#00b4ff", tag:"ХИТ",
+   includes:["Все safe-твики без ограничений","Все medium-твики","Профили Минимальный и Сбалансированный","Кнопки БЕЗОПАСНЫЕ и ВСЕ ДОСТУПНЫЕ (batch)","Журнал, откат, экспорт/импорт","Поддержка по почте"],
+   gives:["Основной апгрейд ПК под CS2","Меньше фонового шума Windows","Быстрое применение пресетов","Баланс скорости и стабильности"]},
+  {id:"Lifetime", name:"Lifetime", price:"999 ₽", period:"разово", color:"#a78bfa", tag:"ВСЁ",
+   includes:["Все возможности Premium навсегда","Danger-твики: SmartScreen, VBS, Hyper-V, LSA и др.","Максимальный профиль","Генерация ключей для покупателей","Приоритетные обновления твиков"],
+   gives:["Максимальная производительность","Не нужно платить каждый месяц","Полный контроль над системой","Доступ ко всем future-оптимизациям"]},
+  {id:"Enterprise", name:"Enterprise", price:"2499 ₽", period:"до 5 ПК", color:"#ff2ea6", tag:"VIP",
+   includes:["Все возможности Lifetime","Лицензия до 5 устройств","Админ-ключи и управление юзерами","Персональные CS2 конфиги","VIP-поддержка и ранний доступ"],
+   gives:["Для клубов, стримеров, команд","Массовое применение на несколько ПК","Премиум-сервис и настройка","Максимум статуса и функционала"]}
+];
+const CFGS = [
+  {id:"CS2 Prime Config", name:"CS2 Prime Config", price:"299 ₽", color:"#00b4ff",
+   desc:"Профильный autoexec + видео + сеть для стабильного FPS и минимального input lag.",
+   items:"autoexec.cfg | video.txt | network.cfg | снайп-сетапы"},
+  {id:"Low Latency Pack", name:"Low Latency Pack", price:"399 ₽", color:"#9dff00",
+   desc:"Максимальная отзывчивость: мышь, сеть, GPU, отключение фоновых помех.",
+   items:"latency.cfg | mouse.cfg | net_opt.cfg | gpuHints.txt"},
+  {id:"Anti-Stutter Config", name:"Anti-Stutter Config", price:"349 ₽", color:"#ffb300",
+   desc:"Плавность, меньше фризов, оптимизация кэшей и фонового шума Windows.",
+   items:"stutter_fix.cfg | cache_clean.bat | power_plan.reg"},
+  {id:"Pro Aim Setup", name:"Pro Aim Setup", price:"499 ₽", color:"#ff2ea6",
+   desc:"Настройки прицела, чувствительности, radar, HUD и видео для точности.",
+   items:"aim.cfg | crosshair.cfg | hud.cfg | radar.cfg"},
+  {id:"FULL OSptimka Pack", name:"FULL OSptimka Pack", price:"999 ₽", color:"#a78bfa",
+   desc:"Все конфиги + обновления + приватная поддержка + бонусные пресеты.",
+   items:"Все cfg выше + bonus presets + lifetime updates"}
+];
+
+let selectedPaymentMethod = "sbp";
+
+function el(tag, cls, html){ const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
+function scrollTo2(sel){ const n=document.querySelector(sel); if(n) n.scrollIntoView({behavior:"smooth",block:"start"}); }
+
+function renderPlans(){
+  const g=document.getElementById("plansGrid"); g.innerHTML="";
+  PLANS.forEach(p=>{
+    const c=el("div","pcard"); c.id="card-plan-"+p.id;
+    c.innerHTML =
+      '<span class="tag" style="background:'+p.color+'22;color:'+p.color+'">'+p.tag+'</span>'+
+      '<div class="pname" style="color:'+p.color+'">'+p.name+'</div>'+
+      '<div class="pprice" style="color:'+p.color+'">'+p.price+' <small>/ '+p.period+'</small></div>'+
+      '<ul>'+p.includes.map(x=>'<li class="inc">'+x+'</li>').join("")+'</ul>'+
+      '<ul>'+p.gives.map(x=>'<li class="giv">'+x+'</li>').join("")+'</ul>'+
+      '<div class="spacer"></div>';
+    const b=el("button","btn"+(p.id==="Lifetime"?" prem":(p.id==="Enterprise"?" neon":"")));
+    b.textContent = p.id==="Free" ? "Уже бесплатно" : "Купить "+p.name;
+    if(p.id==="Free"){ b.classList.add("ghost"); b.disabled=true; b.style.opacity=.5; b.style.cursor="default"; }
+    else b.onclick=function(){ openOrder("plan",p.id); };
+    c.appendChild(b); g.appendChild(c);
+  });
+}
+function renderCfgs(){
+  const g=document.getElementById("cfgsGrid"); g.innerHTML="";
+  CFGS.forEach(c0=>{
+    const c=el("div","pcard cfg"); c.id="card-cfg-"+cssId(c0.id);
+    c.innerHTML =
+      '<div style="display:flex;gap:12px;align-items:center">'+
+        '<div class="cicon" style="background:'+c0.color+'">CFG</div>'+
+        '<div><div class="pname" style="color:'+c0.color+'">'+c0.name+'</div>'+
+        '<div class="pprice" style="font-size:22px">'+c0.price+'</div></div>'+
+      '</div>'+
+      '<div class="cdesc">'+c0.desc+'</div>'+
+      '<div class="citems">'+c0.items+'</div>'+
+      '<div class="spacer"></div>';
+    const b=el("button","btn"); b.textContent="Заказать конфиг"; b.onclick=function(){ openOrder("cfg",c0.id); };
+    c.appendChild(b); g.appendChild(c);
+  });
+}
+function cssId(s){ return s.replace(/[^a-zA-Z0-9_-]/g,"_"); }
+
+function allItems(){
+  return [
+    ...PLANS.map(p=>({type:"plan", id:p.id, name:p.name, price:p.price, period:p.period, color:p.color,
+                      meta:"Подписка • "+p.price+" / "+p.period+"\n"+p.includes.map(x=>"• "+x).join("\n")})),
+    ...CFGS.map(c=>({type:"cfg", id:c.id, name:c.name, price:c.price, color:c.color,
+                      meta:"Конфиг • "+c.price+"\n"+c.desc+"\nФайлы: "+c.items}))
+  ];
+}
+function findItem(type,id){ return allItems().find(x=>x.type===type && x.id===id); }
+
+function buildSelect(){
+  const s=document.getElementById("fItem"); s.innerHTML="";
+  const og1=el("optgroup"); og1.label="Подписки";
+  PLANS.filter(p=>p.id!=="Free").forEach(p=>{ const o=el("option",null,p.name+" — "+p.price+" / "+p.period); o.value="plan::"+p.id; og1.appendChild(o); });
+  const og2=el("optgroup"); og2.label="Конфиги CS2";
+  CFGS.forEach(c=>{ const o=el("option",null,c.name+" — "+c.price); o.value="cfg::"+c.id; og2.appendChild(o); });
+  s.appendChild(og1); s.appendChild(og2);
+}
+function syncItem(){
+  const v=document.getElementById("fItem").value || "";
+  const parts=v.split("::"); const type=parts[0]; const id=parts[1];
+  const it=findItem(type,id);
+  const m=document.getElementById("fMeta");
+  if(it){ m.innerHTML="<b>"+it.name+"</b> — "+it.price+"<br>"+it.meta.replace(/\n/g,"<br>"); }
+  else m.innerHTML="Выбери товар из списка.";
+}
+function openOrder(type,id){
+  buildSelect();
+  const ov=document.getElementById("ov"); ov.classList.add("on");
+  document.getElementById("fResult").innerHTML="";
+  document.getElementById("fReqs").innerHTML=renderReqs();
+  if(type&&id){
+    const sel=document.getElementById("fItem"); sel.value=type+"::"+id;
+    document.querySelectorAll(".pcard.flash").forEach(n=>n.classList.remove("flash"));
+    const card=document.getElementById("card-"+type+"-"+cssId(id));
+    if(card){ card.classList.add("flash"); setTimeout(function(){ card.scrollIntoView({behavior:"smooth",block:"center"}); },100); }
+  }
+  syncItem();
+  setTimeout(function(){ document.getElementById("fEmail").focus(); },120);
+}
+function closeOrder(){ document.getElementById("ov").classList.remove("on"); }
+document.getElementById("ov").addEventListener("click",function(e){ if(e.target.id==="ov") closeOrder(); });
+document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeOrder(); });
+
+document.querySelectorAll("#paymentMethods button").forEach(btn=>{
+  btn.addEventListener("click", function(){
+    document.querySelectorAll("#paymentMethods button").forEach(b=>b.classList.remove("active"));
+    this.classList.add("active");
+    selectedPaymentMethod = this.dataset.method;
+    document.getElementById("fReqs").innerHTML=renderReqs();
+  });
+});
+
+function renderReqs(){
+  let h="<b>💳 Реквизиты для оплаты:</b><br>";
+  if(selectedPaymentMethod === "sbp"){
+    if(REQS.sbp){
+      h+="📱 <b>СБП:</b> <code>"+REQS.sbp+"</code><br>";
+      h+="🏦 Банк: "+REQS.sbpBank+"<br>";
+    }
+  } else if(selectedPaymentMethod === "card"){
+    if(REQS.card){
+      h+="💳 <b>Карта:</b> <code>"+REQS.card+"</code><br>";
+      if(REQS.cardHolder) h+="👤 Получатель: "+REQS.cardHolder+"<br>";
+      h+="<span style='color:#9aa4b8;font-size:11px'>Мир / Visa / Mastercard</span><br>";
+    }
+  } else if(selectedPaymentMethod === "crypto"){
+    if(REQS.crypto){
+      h+="₮ <b>USDT TRC20:</b><br><code style='font-size:10px;word-break:break-all'>"+REQS.crypto+"</code><br>";
+    }
+    if(REQS.btc){
+      h+="₿ <b>BTC:</b><br><code style='font-size:10px;word-break:break-all'>"+REQS.btc+"</code><br>";
+    }
+    h+="<span style='color:#9aa4b8;font-size:11px'>Криптовалюта — мгновенно, без комиссии</span><br>";
+  }
+  if(!REQS.sbp && !REQS.card && !REQS.crypto){
+    h+="<span style='color:#f1c40f'>Реквизиты ещё не заполнены — напиши на почту, продавец пришлёт способ оплаты.</span><br>";
+  }
+  if(REQS.note) h+="<br><span style='color:#9aa4b8'>"+REQS.note+"</span>";
+  h+='<button class="copy-btn" onclick="copyReqs()">📋 Скопировать реквизиты</button>';
+  return h;
+}
+function copyReqs(){
+  let t=[];
+  if(selectedPaymentMethod === "sbp" && REQS.sbp){
+    t.push("СБП: "+REQS.sbp+" ("+REQS.sbpBank+")");
+  } else if(selectedPaymentMethod === "card" && REQS.card){
+    t.push("Карта: "+REQS.card+(REQS.cardHolder?" ("+REQS.cardHolder+")":""));
+  } else if(selectedPaymentMethod === "crypto"){
+    if(REQS.crypto) t.push("USDT TRC20: "+REQS.crypto);
+    if(REQS.btc) t.push("BTC: "+REQS.btc);
+  }
+  const s=t.join("\n")||("Напиши на "+SELLER_EMAIL+" — продавец пришлёт реквизиты.");
+  navigator.clipboard.writeText(s).then(function(){ flashResult("✔ Реквизиты скопированы в буфер обмена","ok"); }).catch(function(){
+    const ta=document.createElement("textarea"); ta.value=s; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+    flashResult("✔ Реквизиты скопированы","ok");
+  });
+}
+function flashResult(msg,cls){ const r=document.getElementById("fResult"); r.className=cls||""; r.innerHTML=msg; }
+function validEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+function submitOrder(){
+  const v=document.getElementById("fItem").value||"";
+  const parts=v.split("::"); const type=parts[0]; const id=parts[1];
+  const it=findItem(type,id);
+  const email=document.getElementById("fEmail").value.trim();
+  if(!it){ flashResult("❌ Выбери товар из списка.","err"); return; }
+  if(!validEmail(email)){ flashResult("❌ Введи корректный email — на него придёт ключ.","err"); return; }
+
+  const orderId="ORD-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).substr(2,4).toUpperCase();
+
+  const subj="Оплата OSptimka: "+it.name+" ["+orderId+"]";
+  const body=
+    "Здравствуйте, "+BRAND+"!\n\n"+
+    "Я оплатил заказ:\n"+
+    "ID заказа: "+orderId+"\n"+
+    "Товар: "+it.name+" ("+it.price+")\n"+
+    "Способ оплаты: "+selectedPaymentMethod.toUpperCase()+"\n"+
+    "Мой email для ключа: "+email+"\n\n"+
+    "Реквизиты видел на сайте, перевод сделал.\n"+
+    "Скрин чека прикрепляю к этому письму.\n\n"+
+    "Жду ключ активации. Спасибо!";
+
+  const gmailUrl="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(SELLER_EMAIL)+
+    "&su="+encodeURIComponent(subj)+
+    "&body="+encodeURIComponent(body);
+
+  saveOrder({
+    id: orderId,
+    item: it.name,
+    price: it.price,
+    email: email,
+    payment: selectedPaymentMethod.toUpperCase(),
+    date: new Date().toLocaleString("ru-RU"),
+    status: "pending"
+  });
+
+  flashResult(
+    '<span class="ok">✔ Заказ #'+orderId+' сформирован.</span><br>'+
+    '<b>Инструкция:</b><br>'+
+    '1. Нажми кнопку ниже — откроется Gmail с готовым письмом<br>'+
+    '2. <b>Приложи скрин чека</b> к письму (кнопка скрепки 📎 в Gmail)<br>'+
+    '3. Нажми "Отправить"<br>'+
+    '4. Ключ придёт на '+email+' в течение часа<br>'+
+    '<div class="order-box">'+
+    '<b>Кому:</b> '+SELLER_EMAIL+'<br>'+
+    '<b>Тема:</b> '+subj+'<br>'+
+    '<b>ID заказа:</b> '+orderId+'<br>'+
+    '<b>Товар:</b> '+it.name+' ('+it.price+')<br>'+
+    '<b>Способ оплаты:</b> '+selectedPaymentMethod.toUpperCase()+'<br>'+
+    '<b>Email для ключа:</b> '+email+'<br>'+
+    '</div>'+
+    '<button class="btn sm" style="margin-top:10px" id="sendBtn">📧 Открыть Gmail</button>'+
+    '<button class="btn sm ghost" style="margin-top:10px" id="copyBtn">📋 Скопировать данные заказа</button>',
+    "");
+
+  const sendBtn=document.getElementById("sendBtn");
+  if(sendBtn){
+    sendBtn.onclick=function(){
+      window.open(gmailUrl, '_blank');
+      flashResult('<span class="ok">✔ Gmail открыт в новой вкладке.</span> Приложи скрин чека и нажми "Отправить". Если Gmail не открылся — нажми "Скопировать данные заказа" и отправь вручную.',"");
+    };
+  }
+
+  const copyBtn=document.getElementById("copyBtn");
+  if(copyBtn){
+    copyBtn.onclick=function(){
+      const text=
+        "Кому: "+SELLER_EMAIL+"\n"+
+        "Тема: "+subj+"\n\n"+
+        body;
+      navigator.clipboard.writeText(text).then(function(){
+        flashResult('<span class="ok">✔ Данные скопированы!</span> Открой Gmail, создай новое письмо на <b>'+SELLER_EMAIL+'</b>, вставь текст (Ctrl+V), приложи скрин чека и отправь.',"ok");
+      }).catch(function(){
+        const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+        flashResult('<span class="ok">✔ Данные скопированы!</span> Открой Gmail и вставь (Ctrl+V) в новое письмо на '+SELLER_EMAIL,"ok");
+      });
+    };
+  }
+}
+
+function saveOrder(order){
+  let orders=[];
+  try{ orders=JSON.parse(localStorage.getItem("osptimka_orders")||"[]"); }catch(e){}
+  orders.push(order);
+  localStorage.setItem("osptimka_orders",JSON.stringify(orders));
+}
+function getOrders(){
+  try{ return JSON.parse(localStorage.getItem("osptimka_orders")||"[]"); }catch(e){ return []; }
+}
+function updateOrderStatus(orderId,status){
+  let orders=getOrders();
+  orders=orders.map(o=>o.id===orderId?{...o,status}:o);
+  localStorage.setItem("osptimka_orders",JSON.stringify(orders));
+  renderOrders();
+}
+function deleteOrder(orderId){
+  let orders=getOrders();
+  orders=orders.filter(o=>o.id!==orderId);
+  localStorage.setItem("osptimka_orders",JSON.stringify(orders));
+  renderOrders();
+}
+function clearAllOrders(){
+  if(confirm("Удалить все заказы?")){
+    localStorage.removeItem("osptimka_orders");
+    renderOrders();
+  }
+}
+
+function adminLogin(){
+  const pass=document.getElementById("adminPass").value;
+  if(pass===ADMIN_PASSWORD){
+    document.getElementById("adminContent").style.display="block";
+    document.getElementById("adminPass").value="";
+    renderOrders();
+  }else{
+    alert("Неверный пароль");
+  }
+}
+function renderOrders(){
+  const orders=getOrders();
+  const list=document.getElementById("orderList");
+  if(orders.length===0){
+    list.innerHTML='<p style="color:#9aa4b8">Заказов пока нет.</p>';
+    return;
+  }
+  list.innerHTML=orders.map(o=>`
+    <div class="order-item">
+      <div class="info">
+        <b>${o.id}</b> — ${o.item} (${o.price})<br>
+        <span style="color:#9aa4b8;font-size:11px">Email: ${o.email} • Оплата: ${o.payment} • ${o.date}</span>
+      </div>
+      <span class="status ${o.status==='done'?'status-done':'status-pending'}">${o.status==='done'?'✓ Выдан':'⏳ Ожидает'}</span>
+      ${o.status!=='done'?`<button class="btn-mark" onclick="updateOrderStatus('${o.id}','done')">Выдан</button>`:''}
+      <button class="btn-delete" onclick="deleteOrder('${o.id}')">Удалить</button>
+    </div>
+  `).join("");
+}
+
+function readQuery(){
+  const q=new URLSearchParams(location.search);
+  const item=q.get("item"), type=q.get("type");
+  document.getElementById("mailLink").href="mailto:"+SELLER_EMAIL;
+  document.getElementById("mailLink").textContent=SELLER_EMAIL;
+  renderPlans(); renderCfgs();
+  if(item&&type){
+    const list=allItems().filter(x=>x.type===type);
+    const hit=list.find(x=>x.name===item) || list.find(x=>x.id===item);
+    if(hit) setTimeout(function(){ openOrder(hit.type,hit.id); },250);
+  }
+  if(location.hash==="#admin"){
+    document.getElementById("adminPanel").style.display="block";
+    setTimeout(function(){ document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"}); },300);
+  }
+}
+window.addEventListener("DOMContentLoaded",readQuery);
+
+(function(){
+  const cv=document.getElementById("snow"), cx=cv.getContext("2d");
+  let W,H,flakes=[];
+  function size(){ W=cv.width=innerWidth; H=cv.height=innerHeight; }
+  function mk(){ const n=Math.min(70,Math.floor(W/20)); flakes=[]; for(let i=0;i<n;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2,v:.3+Math.random()*1,w:(Math.random()-.5)*.3}); }
+  size(); mk(); addEventListener("resize",function(){ size(); mk(); });
+  function loop(){
+    cx.clearRect(0,0,W,H); cx.fillStyle="rgba(232,232,232,.7)";
+    for(const f of flakes){ f.y+=f.v; f.x+=f.w; if(f.y>H){f.y=-4;f.x=Math.random()*W;} if(f.x<-4)f.x=W; if(f.x>W+4)f.x=0;
+      cx.beginPath(); cx.arc(f.x,f.y,f.r,0,6.283); cx.fill(); }
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+</script>
+</body>
+</html>
